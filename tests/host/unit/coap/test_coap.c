@@ -485,6 +485,7 @@ TEST(coap, connection_id_survives_prepend_and_extract)
 	static const uint8_t compact_zero[] = { 0x00 };
 	static const uint8_t byte_string[] = { 0xff };
 	static const uint8_t multi_byte[] = { 0x01, 0x02, 0x03 };
+	static const uint8_t wide_integer[] = { 0x18, 0x2a };
 
 	/* Both ends of the compact range, values outside it and the empty
 	 * identifier of RFC 9528: 3.3. */
@@ -496,6 +497,7 @@ TEST(coap, connection_id_survives_prepend_and_extract)
 		{ .value = compact_zero, .length = ARRAY_SIZE(compact_zero) },
 		{ .value = byte_string, .length = ARRAY_SIZE(byte_string) },
 		{ .value = multi_byte, .length = ARRAY_SIZE(multi_byte) },
+		{ .value = wide_integer, .length = ARRAY_SIZE(wide_integer) },
 		{ .value = NULL, .length = 0 },
 	};
 

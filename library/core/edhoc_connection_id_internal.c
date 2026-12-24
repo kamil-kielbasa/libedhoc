@@ -57,15 +57,15 @@ bool edhoc_connection_id_compact(const struct connection_id *connection_id,
 	}
 
 	/* RFC 9528: 3.3.2 - the identifier travels as an integer exactly when
-	 * its whole byte string is one complete CBOR integer, which is what
-	 * decoding it as such answers. */
+	 * it is a single byte that is one complete CBOR integer. A longer one
+	 * stays a byte string, even if it decodes as a wider integer. */
 	size_t decoded_length = 0;
 	const int ret = cbor_decode_integer_type_int_type(connection_id->value,
 							  connection_id->length,
 							  value,
 							  &decoded_length);
 
-	return ZCBOR_SUCCESS == ret && connection_id->length == decoded_length;
+	return ZCBOR_SUCCESS == ret && 1 == connection_id->length;
 }
 
 size_t

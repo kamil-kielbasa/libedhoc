@@ -284,6 +284,41 @@ TEST(cipher_suite_2_x509_chain, method_0_empty_connection_id)
 		EDHOC_METHOD_0, &initiator, &responder);
 }
 
+TEST(cipher_suite_2_x509_chain, method_0_connection_id_reads_as_integer)
+{
+	/* RFC 9528: 3.3.2 - these are the CBOR encodings of 42 and -43, but an
+	 * identifier of two bytes always travels as a byte string. */
+	const uint8_t init_cid_value[] = { 0x18, 0x2a };
+	const struct edhoc_buffer init_cid = {
+		.value = init_cid_value,
+		.length = ARRAY_SIZE(init_cid_value),
+	};
+	const uint8_t resp_cid_value[] = { 0x38, 0x2a };
+	const struct edhoc_buffer resp_cid = {
+		.value = resp_cid_value,
+		.length = ARRAY_SIZE(resp_cid_value),
+	};
+
+	const struct handshake_endpoint initiator = {
+		.role = EDHOC_ROLE_INITIATOR,
+		.connection_id = init_cid,
+		.own = &initiator_signature,
+		.peer = &responder_signature,
+		.ead = NULL,
+	};
+	const struct handshake_endpoint responder = {
+		.role = EDHOC_ROLE_RESPONDER,
+		.connection_id = resp_cid,
+		.own = &responder_signature,
+		.peer = &initiator_signature,
+		.ead = NULL,
+	};
+
+	run_scenario(
+		"cipher suite 2, X.509 chain, method 0, integer-like connection id",
+		EDHOC_METHOD_0, &initiator, &responder);
+}
+
 TEST(cipher_suite_2_x509_chain, method_0_with_ead)
 {
 	const uint8_t init_cid_value[] = { 0x33 };
@@ -420,6 +455,8 @@ TEST_GROUP_RUNNER(cipher_suite_2_x509_chain)
 {
 	RUN_TEST_CASE(cipher_suite_2_x509_chain, method_0);
 	RUN_TEST_CASE(cipher_suite_2_x509_chain, method_0_empty_connection_id);
+	RUN_TEST_CASE(cipher_suite_2_x509_chain,
+		      method_0_connection_id_reads_as_integer);
 	RUN_TEST_CASE(cipher_suite_2_x509_chain, method_0_with_ead);
 	RUN_TEST_CASE(cipher_suite_2_x509_chain, method_1);
 	RUN_TEST_CASE(cipher_suite_2_x509_chain, method_2);
