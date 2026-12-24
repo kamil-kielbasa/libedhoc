@@ -12,7 +12,7 @@ from pathlib import Path
 project = "libedhoc"
 copyright = "2026, Kamil Kielbasa"
 author = "Kamil Kielbasa"
-version = "2.3.3"
+version = "2.3.4"
 release = version
 
 # -- General configuration ---------------------------------------------------

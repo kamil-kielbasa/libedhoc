@@ -93,6 +93,35 @@ TEST(internals_common, connection_id_encode_follows_rfc)
 	TEST_ASSERT_EQUAL_HEX8(0x40, buffer[0]);
 }
 
+TEST(internals_common, connection_id_encode_keeps_longer_byte_strings)
+{
+	/* RFC 9528: 3.3.2 - only a one byte identifier has an integer form. A
+	 * longer one is a byte string, also when it reads as 42, -43, 256 or
+	 * 65536. */
+	const struct connection_id cids[] = {
+		{ .value = { 0x18, 0x2a }, .length = 2 },
+		{ .value = { 0x38, 0x2a }, .length = 2 },
+		{ .value = { 0x19, 0x01, 0x00 }, .length = 3 },
+		{ .value = { 0x1a, 0x00, 0x01, 0x00, 0x00 }, .length = 5 },
+	};
+
+	for (size_t i = 0; i < ARRAY_SIZE(cids); ++i) {
+		uint8_t buffer[8] = { 0 };
+		size_t len = 0;
+
+		TEST_ASSERT_EQUAL(EDHOC_SUCCESS,
+				  edhoc_connection_id_encode(&cids[i], buffer,
+							     ARRAY_SIZE(buffer),
+							     &len));
+		TEST_ASSERT_EQUAL_size_t(cids[i].length + 1, len);
+		TEST_ASSERT_EQUAL_HEX8(0x40 + cids[i].length, buffer[0]);
+		TEST_ASSERT_EQUAL_HEX8_ARRAY(cids[i].value, &buffer[1],
+					     cids[i].length);
+		TEST_ASSERT_EQUAL_size_t(
+			len, edhoc_connection_id_encoded_length(&cids[i]));
+	}
+}
+
 TEST(internals_common, connection_id_encode_null_args)
 {
 	const struct connection_id cid = { .value = { 0x05 }, .length = 1 };
@@ -680,6 +709,8 @@ TEST_GROUP_RUNNER(internals_common)
 	RUN_TEST_CASE(internals_common, connection_id_length_byte_string);
 	RUN_TEST_CASE(internals_common, connection_id_length_null);
 	RUN_TEST_CASE(internals_common, connection_id_encode_follows_rfc);
+	RUN_TEST_CASE(internals_common,
+		      connection_id_encode_keeps_longer_byte_strings);
 	RUN_TEST_CASE(internals_common, connection_id_encode_null_args);
 	RUN_TEST_CASE(internals_common,
 		      connection_id_from_int_recovers_the_byte);

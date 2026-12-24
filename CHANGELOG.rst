@@ -1,3 +1,13 @@
+Version 2.3.4
+-------------
+
+:Date: December 24, 2026
+
+* `@adihack <https://github.com/adihack>`__ : a connection identifier of more
+  than one byte always travels as a byte string (RFC 9528: 3.3.2). One whose
+  bytes also read as a complete CBOR integer, such as ``h'182a'``, was encoded
+  as that integer, and the handshake failed.
+
 Version 2.3.3
 -------------
 
